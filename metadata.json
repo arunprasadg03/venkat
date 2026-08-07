@@ -1,0 +1,6 @@
+{
+  "name": "SkyElite & SkyBook – Private Jet & Flight Booking",
+  "description": "Luxury private jet and airplane booking platform with video hero section, flight search, interactive seat selection, digital tickets, and user dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "Booking": {
+      "title": "Booking",
+      "description": "A confirmed or saved flight charter booking record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the owner user" },
+        "bookingId": { "type": "string", "maxLength": 128 },
+        "ticketNumber": { "type": "string", "maxLength": 128 },
+        "tripType": { "type": "string", "maxLength": 32 },
+        "departureDate": { "type": "string", "maxLength": 64 },
+        "returnDate": { "type": "string", "maxLength": 64 },
+        "totalAmount": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 64 },
+        "bookingDate": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["Confirmed", "Completed", "Cancelled"] },
+        "qrData": { "type": "string", "maxLength": 256 },
+        "createdAt": { "type": "string", "description": "ISO timestamp or server time" }
+      },
+      "required": ["userId", "bookingId", "ticketNumber", "status"]
+    },
+    "CharterInquiry": {
+      "title": "CharterInquiry",
+      "description": "Custom private jet charter inquiry request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 128 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "origin": { "type": "string", "maxLength": 128 },
+        "destination": { "type": "string", "maxLength": 128 },
+        "passengers": { "type": "number" },
+        "preferredDate": { "type": "string", "maxLength": 64 },
+        "aircraftPreference": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["Pending", "Contacted", "Quoted", "Closed"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userId", "fullName", "email", "origin", "destination"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "User's individual private flight bookings"
+    },
+    "/users/{userId}/charterInquiries/{inquiryId}": {
+      "schema": "CharterInquiry",
+      "description": "User's submitted jet charter inquiries"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidBooking(data, userId) {
+      return data.userId == userId
+        && data.bookingId is string && data.bookingId.size() <= 128
+        && data.ticketNumber is string && data.ticketNumber.size() <= 128
+        && data.status is string && (data.status == 'Confirmed' || data.status == 'Completed' || data.status == 'Cancelled')
+        && data.totalAmount is number;
+    }
+
+    function isValidInquiry(data, userId) {
+      return data.userId == userId
+        && data.fullName is string && data.fullName.size() <= 128
+        && data.email is string && data.email.size() <= 128
+        && data.origin is string && data.origin.size() <= 128
+        && data.destination is string && data.destination.size() <= 128;
+    }
+
+    // User Bookings Subcollection
+    match /users/{userId}/bookings/{bookingId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidId(bookingId)
+        && isValidBooking(incoming(), userId);
+      allow update: if isOwner(userId)
+        && isValidId(bookingId)
+        && isValidBooking(incoming(), userId)
+        && incoming().userId == existing().userId;
+      allow delete: if isOwner(userId);
+    }
+
+    // User Charter Inquiries Subcollection
+    match /users/{userId}/charterInquiries/{inquiryId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming(), userId);
+      allow update: if isOwner(userId)
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming(), userId)
+        && incoming().userId == existing().userId;
+      allow delete: if isOwner(userId);
+    }
+  }
+}
